@@ -83,6 +83,17 @@ public:
     //no_clip_area: 如果为true，则不在输出文字时限制绘图区域
     void DrawWindowText(CRect rect, LPCTSTR lpszString, COLORREF color1, COLORREF color2, int split, Alignment align = Alignment::LEFT, bool no_clip_area = false);
 
+    // 在指定的矩形区域内绘制歌词文本（支持平滑滚动和逐字高亮）
+    // rect: 文本的矩形区域
+    // lpszString: 要绘制的歌词文本
+    // normal_color: 未播放部分的文本颜色
+    // highlight_color: 已播放部分（高亮）的文本颜色
+    // time_progress: 时间进度，取值范围0~1000，控制文本滚动位置 0: 文本左对齐，1000: 文本右对齐，中间值: 平滑滚动
+    // char_progress: 逐字进度，取值范围0~1000，控制高亮区域宽度 0: 不高亮，1000: 全部高亮，中间值: 部分高亮
+    // align: 文本的初始对齐方式（默认值：左对齐）
+    // no_clip_area: 如果为true，则不在输出文字时限制绘图区域
+    void DrawWindowLyric(CRect rect, LPCTSTR lpszString,COLORREF highlight_color,  COLORREF normal_color, int time_progress, int char_progress, Alignment align, bool no_clip_area = false);
+
     //在控件上绘制滚动的文本（当长度不够时），pixel指定此函数调用一次移动的像素值，如果reset为true，则滚动到初始位置
     //rect: 文本的矩形区域
     //lpszString: 要绘制的文本
