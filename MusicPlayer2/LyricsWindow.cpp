@@ -341,19 +341,6 @@ void CLyricsWindow::DrawLyrics(Gdiplus::Graphics* pGraphics)
         default:
             dstRect = Gdiplus::RectF((m_nWidth - boundingBox.Width) / 2, myYPos, boundingBox.Width, boundingBox.Height);
         }
-
-		// 原来的代码
-        //switch (m_alignment) {
-        //case Alignment::LEFT:
-        //    dstRect = Gdiplus::RectF(0, m_toobar_height + (lyricHeight - boundingBox.Height) / 2, boundingBox.Width, boundingBox.Height);
-        //    break;
-        //case Alignment::RIGHT:
-        //    dstRect = Gdiplus::RectF(m_nWidth - boundingBox.Width, m_toobar_height + (lyricHeight - boundingBox.Height) / 2, boundingBox.Width, boundingBox.Height);
-        //    break;
-        //// 居中
-        //default:
-        //    dstRect = Gdiplus::RectF((m_nWidth - boundingBox.Width) / 2, m_toobar_height + (lyricHeight - boundingBox.Height) / 2, boundingBox.Width, boundingBox.Height);
-        //}
     }
 	else
 	{
