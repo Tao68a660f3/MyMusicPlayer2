@@ -131,11 +131,12 @@ void CUIDrawer::DrawLyricTextMultiLine(CRect lyric_area, Alignment align, bool s
         CPlayTime time{ CPlayer::GetInstance().GetCurrentPosition() };		//当前播放时间
         int lyric_index = CPlayer::GetInstance().m_Lyrics.GetLyricIndex(time);		            // 当前歌词的序号
         int progress{ CPlayer::GetInstance().m_Lyrics.GetLyricProgress(time, false, false, [this](const wstring& str) { return GetTextExtent(str.c_str()).cx; }) };		// 当前歌词进度（范围为0~1000），多行歌词使用的进度不含进度符号
-        int y_progress;			//当前歌词在y轴上的进度
+        int timeBasedProgress = CPlayer::GetInstance().m_Lyrics.GetTimeProgress(time, false);
+        int y_progress; // 当前歌词在y轴上的进度
         if (!CPlayer::GetInstance().m_Lyrics.GetLyric(lyric_index).translate.empty() && theApp.m_lyric_setting_data.show_translate)
-            y_progress = progress * lyric_height2 / 1000;
+            y_progress = timeBasedProgress * lyric_height2 / 1000;
         else
-            y_progress = progress * lyric_height / 1000;
+            y_progress = timeBasedProgress * lyric_height / 1000;
         //int start_pos = center_pos - y_progress - (lyric_index + 1)*lyric_height;		//第1句歌词的起始y坐标
         //计算第1句歌词的起始y坐标
         //由于当前歌词需要显示在歌词区域的中心位置，因此从中心位置开始，减去当前歌词在Y轴上的进度
