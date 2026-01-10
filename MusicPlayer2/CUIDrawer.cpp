@@ -174,7 +174,7 @@ void CUIDrawer::DrawLyricTextMultiLine(CRect lyric_area, Alignment align, bool s
                     rect_translate.MoveToY(rect_text.bottom + line_space);
                 }
 
-                if (i == lyric_index && lyricWordProgress < 1000)		//绘制正在播放的歌词（处于逐渐过度到高亮过程中的歌词）
+                if (i == lyric_index && lyricWordProgress < 1000) // 绘制正在播放的歌词（处于逐渐过度到高亮过程中的歌词）
                 {
                     //这里实现文本从非高亮缓慢变化到高亮效果
                     int last_time_span = time - lyric_i.time_start;     //当前播放的歌词已持续的时间
@@ -197,7 +197,7 @@ void CUIDrawer::DrawLyricTextMultiLine(CRect lyric_area, Alignment align, bool s
                 {
                     SetFont(m_lyric_font);
                     COLORREF text_color;
-                    if (i == lyric_index - 1 || (i == lyric_index && lyricWordProgress == 1000))         // 绘制正在取消高亮的歌词（这里实现一句歌词颜色从高亮缓慢变化到非高亮效果），逐字歌词最后一句在此处取消高亮
+                    if (i == lyric_index - 1 || (i == lyric_index && lyricWordProgress == 1000)) // 绘制正在取消高亮的歌词（这里实现一句歌词颜色从高亮缓慢变化到非高亮效果），逐字歌词最后一句在此处取消高亮
                     {
                         int last_time_span = time - (lyric_i.time_start + lyric_i.time_span);   // 引入逐字歌词后上句歌词结束后时长不等于当前播放的歌词已持续的时间，此处应当使用上句歌词结束时间
                         int fade_percent = last_time_span / 20;         //计算颜色高亮变化的百分比，当持续时间为2000毫秒时为100%，即颜色缓慢变化的时间为2秒
@@ -278,8 +278,8 @@ void CUIDrawer::DrawLyricTextSingleLine(CRect rect, int& flag, bool double_line,
         else
         {
             bool switch_flag{ flag > 5000 };
-            switch_flag ^= (flag % 5000) > lyricWordProgress;
-            flag = switch_flag ? 10000 + lyricWordProgress : lyricWordProgress;
+            switch_flag ^= (flag % 5000) > timeBasedProgress;
+            flag = switch_flag ? 10000 + timeBasedProgress : timeBasedProgress;
 
             if (current_lyric.text.empty())
                 current_lyric.text = empty_lyric;
@@ -293,7 +293,8 @@ void CUIDrawer::DrawLyricTextSingleLine(CRect rect, int& flag, bool double_line,
                 //这里实现文本从非高亮缓慢变化到高亮效果
                 int last_time_span = time - current_lyric.time_start;     //当前播放的歌词已持续的时间
                 int fade_percent = last_time_span / 8;         //计算颜色高亮变化的百分比，除数越大则持续时间越长，10则为1秒
-                if (lyricWordProgress == 1000) fade_percent = 0;         // 进度为1000时当前歌词“已完成”不再高亮
+                if (timeBasedProgress == 1000)
+                    fade_percent = 0; // 进度为1000时当前歌词“已完成”不再高亮
                 // 这里的fade_percent当合并空行开启时可能为负，在颜色渐变处规范取值，此处不再处理
                 DrawLyricDoubleLine(lyric_rect, current_lyric.text.c_str(), next_lyric_text.c_str(), align, timeBasedProgress, lyricWordProgress, switch_flag, fade_percent);
             }
@@ -315,7 +316,7 @@ void CUIDrawer::DrawLyricTextSingleLine(CRect rect, int& flag, bool double_line,
                 SetFont(m_lyric_font);
                 if (theApp.m_lyric_setting_data.lyric_karaoke_disp)
                     DrawWindowLyric(lyric_rect, current_lyric.text.c_str(), m_colors.color_text, m_colors.color_text_2, timeBasedProgress, lyricWordProgress, align, true);
-                else if (0 < lyricWordProgress && lyricWordProgress < 1000)   // 仅高亮“正在进行”的歌词
+                else if (0 < lyricWordProgress && lyricWordProgress < 1000) // 仅高亮“正在进行”的歌词
                     DrawWindowLyric(lyric_rect, current_lyric.text.c_str(), m_colors.color_text, m_colors.color_text, timeBasedProgress, lyricWordProgress, align, true);
                 else
                     DrawWindowLyric(lyric_rect, current_lyric.text.c_str(), m_colors.color_text_2, m_colors.color_text_2, timeBasedProgress, lyricWordProgress, align, true);
