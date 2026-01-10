@@ -755,6 +755,62 @@ int CLyrics::GetLyricProgress(CPlayTime time, bool ignore_blank, bool blank2mark
     return min(progress, 1000);
 }
 
+int CLyrics::GetTimeProgress(CPlayTime time, bool ignore_blank) const
+{
+    if (m_lyrics.empty())
+        return 0;
+
+    // 获取当前歌词索引（不传 blank2mark 参数，因为时间进度不需要进度符号）
+    int now_index = GetLyricIndex(time);
+    if (ignore_blank)
+        now_index = GetLyricIndexIgnoreBlank(now_index, false);
+
+    int lyric_current_time {}; // 当前已进行时间
+    int lyric_last_time {}; // 总时长
+
+    // 处于标题
+    if (now_index < 0) {
+        lyric_current_time = time.toInt();
+        lyric_last_time = max(m_lyrics[0].time_start, 1);
+    } else if (now_index >= static_cast<int>(m_lyrics.size())) {
+        return 0;
+    }
+    // 处于进度符号（不显示进度符号时直接返回0）
+    else if (time < m_lyrics[now_index].time_start) {
+        return 0;
+    }
+    // 处于歌词正文
+    else {
+        const Lyric& now_lyric = m_lyrics[now_index];
+        lyric_current_time = time.toInt() - now_lyric.time_start;
+
+        if (now_lyric.word_time.empty()) // 非逐字歌词
+        {
+            lyric_last_time = now_lyric.time_span;
+            if (lyric_last_time == 0) {
+                // 如果 time_span 为0，使用下一句的开始时间
+                if (now_index + 1 < static_cast<int>(m_lyrics.size()))
+                    lyric_last_time = m_lyrics[now_index + 1].time_start - now_lyric.time_start;
+                else
+                    lyric_last_time = 5000; // 最后一句默认5秒
+            }
+        } else // 逐字歌词：累加所有字的时间
+        {
+            lyric_last_time = 0;
+            for (int word_time : now_lyric.word_time)
+                lyric_last_time += word_time;
+
+            // 如果当前时间超过总时长，返回1000
+            if (lyric_current_time > lyric_last_time)
+                return 1000;
+        }
+    }
+
+    // 计算进度 (0-1000)
+    int progress = lyric_current_time * 1000 / max(lyric_last_time, 1);
+    return min(progress, 1000);
+}
+
 CodeType CLyrics::GetCodeType() const
 {
     return m_code_type;

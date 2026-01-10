@@ -114,6 +114,9 @@ public:
     // 注意进度为1000时表示当前歌词“已结束”，不要进行高亮并应根据需要进行高亮取消操作，由于逐字歌词引入此状态可能维持一段时间
     int GetLyricProgress(CPlayTime time, bool ignore_blank, bool blank2mark, std::function<int(const wstring&)> measure) const;
 
+    // 获取时间进度用于平滑滚动歌词
+    int GetTimeProgress(CPlayTime time, bool ignore_blank) const;
+
     // 获得歌词文本的编码类型
     CodeType GetCodeType() const;
     // 获取歌词文件的路径+文件名

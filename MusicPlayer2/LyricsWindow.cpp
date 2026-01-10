@@ -17,6 +17,7 @@ CLyricsWindow::CLyricsWindow()
 	::ReleaseDC(NULL,hDC);
 	//---------------------------------
 	m_nHighlight=NULL ; //高亮歌词的百分比 0--100
+    m_timeBasedProgress = NULL;// 基于时间的滚动进度 0--100
 	m_TextGradientMode=LyricsGradientMode_Two ; //普通歌词渐变模式
 	m_pTextPen=NULL ; //普通歌词边框画笔
 	m_HighlightGradientMode=LyricsGradientMode_Two ; //高亮歌词渐变模式
@@ -160,6 +161,11 @@ void CLyricsWindow::UpdateLyrics(LPCTSTR lpszLyrics, int nHighlight)
 	m_nHighlight = nHighlight;
 }
 
+void CLyricsWindow::SetTimeBasedProgress(int nProgress)
+{
+	m_timeBasedProgress = nProgress;
+}
+
 void CLyricsWindow::SetNextLyric(LPCTSTR lpszNextLyric)
 {
 	m_strNextLyric = lpszNextLyric;
@@ -247,7 +253,7 @@ void CLyricsWindow::DrawLyricText(Gdiplus::Graphics* pGraphics, LPCTSTR strText,
 		fontSize = m_FontSize;
 
     Gdiplus::REAL textWidth = rect.Width;
-    Gdiplus::REAL highlighWidth = rect.Width * m_nHighlight / 1000;
+    Gdiplus::REAL highlighWidth = rect.Width * m_timeBasedProgress / 1000;
 
     if (!is_current)		// 非当前歌词则左对齐，否则根据进度滚动
     {
