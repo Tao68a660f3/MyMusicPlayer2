@@ -53,9 +53,11 @@ void CDesktopLyric::ShowLyric()
         return;
 
     SetLyricDoubleLine(theApp.m_lyric_setting_data.desktop_lyric_data.lyric_double_line);
-    SetShowTranslate(theApp.m_lyric_setting_data.show_translate);
+    //SetShowTranslate(theApp.m_lyric_setting_data.show_translate);
+    SetShowTranslate(false);
     SetAlignment(theApp.m_lyric_setting_data.desktop_lyric_data.lyric_align);
     SetLyricKaraokeDisplay(theApp.m_lyric_setting_data.lyric_karaoke_disp);
+    //SetLyricKaraokeDisplay(false);
 
     Draw();
 }

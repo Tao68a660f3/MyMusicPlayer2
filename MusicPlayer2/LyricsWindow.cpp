@@ -74,6 +74,7 @@ CLyricsWindow::~CLyricsWindow()
 
 BEGIN_MESSAGE_MAP(CLyricsWindow, CWnd)
 	ON_WM_LBUTTONDOWN()
+	ON_WM_GETMINMAXINFO()
 END_MESSAGE_MAP()
 
 
@@ -101,7 +102,7 @@ BOOL CLyricsWindow::Create(LPCTSTR lpszClassName,int nWidth,int nHeight)
 	int nWorkHeight=rcWork.bottom-rcWork.top;
 	//未传递宽度、高度参数时设置个默认值
 	if(nWidth<0)nWidth=nWorkWidth*2/3;      //默认宽度为桌面宽度的2/3
-	if(nHeight<0)nHeight=150;
+	if(nHeight<0)nHeight=30;
 	//设置左边、顶边位置,让窗口在屏幕下方
 	int x=rcWork.left+( (nWorkWidth-nWidth)/2 );
 	int y=rcWork.bottom-nHeight;
@@ -278,16 +279,16 @@ void CLyricsWindow::DrawLyricText(Gdiplus::Graphics* pGraphics, LPCTSTR strText,
 
 	//-----------------------------------------------------------
 	//画出阴影
-	if (m_pShadowBrush) {
-		Gdiplus::RectF layoutRect(0, 0, 0, 0);
-		layoutRect = rect;
-		layoutRect.X = layoutRect.X + m_nShadowOffset;
-		layoutRect.Y = layoutRect.Y + m_nShadowOffset;
-		Gdiplus::GraphicsPath* pShadowPath = new Gdiplus::GraphicsPath(Gdiplus::FillModeAlternate);//创建路径
-		pShadowPath->AddString(strText, -1, m_pFontFamily, m_FontStyle, fontSize, layoutRect, m_pTextFormat); //把文字加入路径
-		pGraphics->FillPath(m_pShadowBrush, pShadowPath);//填充路径
-		delete pShadowPath; //销毁路径
-	}
+	//if (m_pShadowBrush) {
+	//	Gdiplus::RectF layoutRect(0, 0, 0, 0);
+	//	layoutRect = rect;
+	//	layoutRect.X = layoutRect.X + m_nShadowOffset;
+	//	layoutRect.Y = layoutRect.Y + m_nShadowOffset;
+	//	Gdiplus::GraphicsPath* pShadowPath = new Gdiplus::GraphicsPath(Gdiplus::FillModeAlternate);//创建路径
+	//	pShadowPath->AddString(strText, -1, m_pFontFamily, m_FontStyle, fontSize, layoutRect, m_pTextFormat); //把文字加入路径
+	//	pGraphics->FillPath(m_pShadowBrush, pShadowPath);//填充路径
+	//	delete pShadowPath; //销毁路径
+	//}
 
 	//-----------------------------------------------------------
 	//画出歌词
@@ -316,20 +317,37 @@ void CLyricsWindow::DrawLyrics(Gdiplus::Graphics* pGraphics)
 	Gdiplus::RectF dstRect;		//文字的矩形
 	Gdiplus::RectF transRect;	//翻译文本的矩形
     bool bDrawTranslate = m_bShowTranslate && !m_strTranslate.IsEmpty();
+
+	// 我自己改的高度
+    int myYPos = (m_nHeight - boundingBox.Height) / 2;
+
 	if(!bDrawTranslate)
 	{
         switch (m_alignment)
         {
         case Alignment::LEFT:
-            dstRect = Gdiplus::RectF(0, m_toobar_height + (lyricHeight - boundingBox.Height) / 2, boundingBox.Width, boundingBox.Height);
+            dstRect = Gdiplus::RectF(0, myYPos, boundingBox.Width, boundingBox.Height);
             break;
         case Alignment::RIGHT:
-            dstRect = Gdiplus::RectF(m_nWidth - boundingBox.Width, m_toobar_height + (lyricHeight - boundingBox.Height) / 2, boundingBox.Width, boundingBox.Height);
+            dstRect = Gdiplus::RectF(m_nWidth - boundingBox.Width, myYPos, boundingBox.Width, boundingBox.Height);
             break;
         //居中
         default:
-            dstRect = Gdiplus::RectF((m_nWidth - boundingBox.Width) / 2, m_toobar_height + (lyricHeight - boundingBox.Height) / 2, boundingBox.Width, boundingBox.Height);
+            dstRect = Gdiplus::RectF((m_nWidth - boundingBox.Width) / 2, myYPos, boundingBox.Width, boundingBox.Height);
         }
+
+		// 原来的代码
+        //switch (m_alignment) {
+        //case Alignment::LEFT:
+        //    dstRect = Gdiplus::RectF(0, m_toobar_height + (lyricHeight - boundingBox.Height) / 2, boundingBox.Width, boundingBox.Height);
+        //    break;
+        //case Alignment::RIGHT:
+        //    dstRect = Gdiplus::RectF(m_nWidth - boundingBox.Width, m_toobar_height + (lyricHeight - boundingBox.Height) / 2, boundingBox.Width, boundingBox.Height);
+        //    break;
+        //// 居中
+        //default:
+        //    dstRect = Gdiplus::RectF((m_nWidth - boundingBox.Width) / 2, m_toobar_height + (lyricHeight - boundingBox.Height) / 2, boundingBox.Width, boundingBox.Height);
+        //}
     }
 	else
 	{
@@ -351,7 +369,7 @@ void CLyricsWindow::DrawLyrics(Gdiplus::Graphics* pGraphics)
             transRect = Gdiplus::RectF((m_nWidth - translateWidth), dstRect.GetBottom() + gapHeight, translateWidth, translateHeight);
             break;
         default:
-		    dstRect = Gdiplus::RectF((m_nWidth - boundingBox.Width) / 2, m_toobar_height + (lyricHeight - height) / 2, boundingBox.Width, boundingBox.Height);
+            dstRect = Gdiplus::RectF((m_nWidth - boundingBox.Width) / 2, m_toobar_height + (lyricHeight - height) / 2, boundingBox.Width, boundingBox.Height);
 		    transRect = Gdiplus::RectF((m_nWidth - translateWidth) / 2, dstRect.GetBottom() + gapHeight, translateWidth, translateHeight);
             break;
         }
@@ -571,4 +589,13 @@ void CLyricsWindow::OnLButtonDown(UINT nFlags, CPoint point)
 	CWnd::OnLButtonDown(nFlags, point);
 	//ReleaseCapture();
 	//SendMessage(WM_NCLBUTTONDOWN,HTCAPTION,NULL);
+}
+
+void CLyricsWindow::OnGetMinMaxInfo(MINMAXINFO* lpMMI)
+{
+    // 设置最小跟踪大小
+    lpMMI->ptMinTrackSize.x = 256; // 最小宽度256像素
+    lpMMI->ptMinTrackSize.y = 32; // 最小高度32像素
+
+    CWnd::OnGetMinMaxInfo(lpMMI);
 }
