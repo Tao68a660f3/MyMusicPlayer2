@@ -100,7 +100,7 @@ void CDesktopLyric::UpdateLyric(Gdiplus::Graphics* pGraphics, Gdiplus::Font* pFo
         // ============ 设置时间进度 ============
         SetTimeBasedProgress(timeBasedProgress);
         //// 调试输出
-        //OutputDebugString((L"Time: " + std::to_wstring(time.toInt()) + L", Text: " + lyric.text + L", TimeProgress: " + std::to_wstring(timeBasedProgress) + L", CharProgress: " + std::to_wstring(progress) + L"\n").c_str());
+        //OutputDebugString((L"Time: " + std::to_wstring(time.toInt()) + L", Text: >" + lyric.text + L"<, TimeProgress: " + std::to_wstring(timeBasedProgress) + L", CharProgress: " + std::to_wstring(progress) + L"\n").c_str());
 
         // TRACE("progress %d\n", progress);
         static const wstring& empty_lyric = theApp.m_str_table.LoadText(L"UI_LYRIC_EMPTY_LINE_2");

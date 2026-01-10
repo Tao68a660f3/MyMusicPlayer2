@@ -722,12 +722,8 @@ int CLyrics::GetLyricProgress(CPlayTime time, bool ignore_blank, bool blank2mark
         lyric_current_time = time - now_lyric.time_start;
         if (now_lyric.word_time.empty())    // 判断是否为逐字歌词
         {
-            lyric_last_time = now_lyric.time_span;
-            if (lyric_last_time == 0)
-                lyric_last_time = 20000;
-
-            //// 没有逐字进度直接等于 0
-            //lyric_last_time = 0;
+            // 没有逐字进度直接起飞
+            return 999;
         }
         else    // 仅在GetLyricProgress使用word_time，其他部分应当以经过Normalize的time_span为准，这样可以将非正规歌词可能导致的错误限制在Progress内
         {
