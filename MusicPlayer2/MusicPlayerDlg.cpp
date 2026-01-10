@@ -2232,10 +2232,11 @@ BOOL CMusicPlayerDlg::OnInitDialog()
     m_desktop_lyric.ApplySettings(theApp.m_lyric_setting_data.desktop_lyric_data);
     if (m_desktop_lyric_size.cx > 0 && m_desktop_lyric_size.cy > 0) // 尺寸大于0视为桌面歌词位置信息已存在，由于多显示器允许负坐标使 pos == -1 不再可靠
     {
-        if (m_desktop_lyric_size.cx < theApp.DPI(400))              // 桌面歌词位置设置存在时进行最小尺寸检查
-            m_desktop_lyric_size.cx = theApp.DPI(400);
-        if (m_desktop_lyric_size.cy < theApp.DPI(100))
-            m_desktop_lyric_size.cy = theApp.DPI(100);
+        // 最小尺寸太大了！我不要。
+        //if (m_desktop_lyric_size.cx < theApp.DPI(400))              // 桌面歌词位置设置存在时进行最小尺寸检查
+        //    m_desktop_lyric_size.cx = theApp.DPI(400);
+        //if (m_desktop_lyric_size.cy < theApp.DPI(100))
+        //    m_desktop_lyric_size.cy = theApp.DPI(100);
         ::SetWindowPos(m_desktop_lyric.GetSafeHwnd(), nullptr, m_desktop_lyric_pos.x, m_desktop_lyric_pos.y, m_desktop_lyric_size.cx, m_desktop_lyric_size.cy, SWP_NOZORDER);
     }
     MoveDesktopLyricWindowPos();                                    // 移动桌面歌词窗口到可见位置

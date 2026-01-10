@@ -53,9 +53,11 @@ void CDesktopLyric::ShowLyric()
         return;
 
     SetLyricDoubleLine(theApp.m_lyric_setting_data.desktop_lyric_data.lyric_double_line);
-    SetShowTranslate(theApp.m_lyric_setting_data.show_translate);
+    //SetShowTranslate(theApp.m_lyric_setting_data.show_translate);
+    SetShowTranslate(false);
     SetAlignment(theApp.m_lyric_setting_data.desktop_lyric_data.lyric_align);
     SetLyricKaraokeDisplay(theApp.m_lyric_setting_data.lyric_karaoke_disp);
+    //SetLyricKaraokeDisplay(false);
 
     Draw();
 }
@@ -70,6 +72,7 @@ void CDesktopLyric::UpdateLyric(Gdiplus::Graphics* pGraphics, Gdiplus::Font* pFo
         if (current_lyric != GetLyricStr().GetString())
         {
             UpdateLyrics(current_lyric.c_str(), 0);
+            SetTimeBasedProgress(0);
         }
         UpdateLyricTranslate(_T(""));
         SetNextLyric(_T(""));
@@ -91,6 +94,14 @@ void CDesktopLyric::UpdateLyric(Gdiplus::Graphics* pGraphics, Gdiplus::Font* pFo
                 return static_cast<int>(boundingBox.Width);
             }
         ) };
+
+        // ============ 计算时间进度 ============
+        int timeBasedProgress = now_lyrics.GetTimeProgress(time, ignore_blank);
+        // ============ 设置时间进度 ============
+        SetTimeBasedProgress(timeBasedProgress);
+        //// 调试输出
+        //OutputDebugString((L"Time: " + std::to_wstring(time.toInt()) + L", Text: >" + lyric.text + L"<, TimeProgress: " + std::to_wstring(timeBasedProgress) + L", CharProgress: " + std::to_wstring(progress) + L"\n").c_str());
+
         // TRACE("progress %d\n", progress);
         static const wstring& empty_lyric = theApp.m_str_table.LoadText(L"UI_LYRIC_EMPTY_LINE_2");
         if (is_lyric_empty)
@@ -118,6 +129,7 @@ void CDesktopLyric::UpdateLyric(Gdiplus::Graphics* pGraphics, Gdiplus::Font* pFo
         if (display_text != GetLyricStr().GetString())
         {
             UpdateLyrics(display_text.c_str(), 0);
+            SetTimeBasedProgress(0);
         }
         UpdateLyricTranslate(_T(""));
         SetNextLyric(_T(""));

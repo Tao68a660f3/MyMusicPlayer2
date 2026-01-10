@@ -722,9 +722,8 @@ int CLyrics::GetLyricProgress(CPlayTime time, bool ignore_blank, bool blank2mark
         lyric_current_time = time - now_lyric.time_start;
         if (now_lyric.word_time.empty())    // 判断是否为逐字歌词
         {
-            lyric_last_time = now_lyric.time_span;
-            if (lyric_last_time == 0)
-                lyric_last_time = 20000;
+            // 没有逐字进度直接起飞
+            return 999;
         }
         else    // 仅在GetLyricProgress使用word_time，其他部分应当以经过Normalize的time_span为准，这样可以将非正规歌词可能导致的错误限制在Progress内
         {
@@ -753,6 +752,90 @@ int CLyrics::GetLyricProgress(CPlayTime time, bool ignore_blank, bool blank2mark
         progress = (progress * lyric_word_size / 1000 + lyric_before_size) * 1000 / lyric_line_size;
     // TRACE("b:%d\tw:%d\tl:%d\tp:%d\n", lyric_before_size, lyric_word_size, lyric_line_size, progress);
     return min(progress, 1000);
+}
+
+int CLyrics::GetTimeProgress(CPlayTime time, bool ignore_blank) const
+{
+    if (m_lyrics.empty())
+        return 0;
+
+    int now_index = GetLyricIndex(time);
+    if (ignore_blank)
+        now_index = GetLyricIndexIgnoreBlank(now_index, false);
+
+    if (now_index < 0) {
+        return 0;
+    } else if (now_index >= static_cast<int>(m_lyrics.size())) {
+        return 0;
+    } else if (time < m_lyrics[now_index].time_start) {
+        return 0;
+    }
+
+    const Lyric& now_lyric = m_lyrics[now_index];
+    int lyric_current_time = time.toInt() - now_lyric.time_start;
+
+    // 非逐字歌词：正常线性计算
+    if (now_lyric.word_time.empty()) {
+        int lyric_total_time = now_lyric.time_span;
+        if (lyric_total_time == 0) {
+            if (now_index + 1 < static_cast<int>(m_lyrics.size()))
+                lyric_total_time = m_lyrics[now_index + 1].time_start - now_lyric.time_start;
+            else
+                lyric_total_time = 5000;
+        }
+
+        if (lyric_total_time <= 0)
+            return 0;
+        int progress = lyric_current_time * 1000 / lyric_total_time;
+        return min(progress, 1000);
+    }
+
+    // 逐字歌词处理
+    int total_words = static_cast<int>(now_lyric.word_time.size());
+    if (total_words <= 0)
+        return 0;
+
+    // 跳过前n个字（默认1个）
+    const int SKIP_WORDS = 1;
+    // 提前m个字完成（默认1个）
+    const int FINISH_EARLY_WORDS = 1;
+
+    // 计算跳过的时间（前SKIP_WORDS个字的总时间）
+    int start_offset = 0;
+    for (int i = 0; i < min(SKIP_WORDS, total_words); i++) {
+        start_offset += now_lyric.word_time[i];
+    }
+
+    // 计算提前完成的时间（前total_words-FINISH_EARLY_WORDS个字的总时间）
+    int end_offset = 0;
+    int words_to_finish = max(0, total_words - FINISH_EARLY_WORDS);
+    for (int i = 0; i < min(words_to_finish, total_words); i++) {
+        end_offset += now_lyric.word_time[i];
+    }
+
+    // 如果计算不合理，使用普通计算
+    if (end_offset <= start_offset || total_words <= SKIP_WORDS + FINISH_EARLY_WORDS) {
+        int total_time = 0;
+        for (int word_time : now_lyric.word_time)
+            total_time += word_time;
+
+        if (lyric_current_time > total_time)
+            return 1000;
+        int progress = lyric_current_time * 1000 / max(total_time, 1);
+        return min(progress, 1000);
+    }
+
+    // 计算滚动进度
+    if (lyric_current_time <= start_offset) {
+        return 0;
+    } else if (lyric_current_time >= end_offset) {
+        return 1000;
+    } else {
+        int scroll_duration = end_offset - start_offset;
+        int scroll_current = lyric_current_time - start_offset;
+        int progress = scroll_current * 1000 / scroll_duration;
+        return min(progress, 1000);
+    }
 }
 
 CodeType CLyrics::GetCodeType() const

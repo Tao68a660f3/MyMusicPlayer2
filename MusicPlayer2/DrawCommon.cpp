@@ -103,6 +103,8 @@ void CDrawCommon::DrawWindowText(CRect rect, LPCTSTR lpszString, COLORREF color,
     }
 }
 
+
+// 别用这个函数画歌词。使用修改的画歌词函数。
 void CDrawCommon::DrawWindowText(CRect rect, LPCTSTR lpszString, COLORREF color1, COLORREF color2, int split, Alignment align, bool no_clip_area)
 {
     if (m_pDC->GetSafeHdc() == NULL)
@@ -163,6 +165,66 @@ void CDrawCommon::DrawWindowText(CRect rect, LPCTSTR lpszString, COLORREF color1
     {
         m_pDC->SetTextColor(color1);
         m_pDC->DrawText(lpszString, text_f_rect, DT_SINGLELINE | DT_NOPREFIX);      //绘制覆盖文字
+    }
+}
+
+// 在界面上画歌词用这个函数。
+void CDrawCommon::DrawWindowLyric(CRect rect, LPCTSTR lpszString, COLORREF highlight_color, COLORREF normal_color, int time_progress, int char_progress, Alignment align, bool no_clip_area)
+{
+    if (m_pDC->GetSafeHdc() == NULL)
+        return;
+    ASSERT(align != Alignment::AUTO);
+
+    // 限制进度值范围
+    if (time_progress < 0) time_progress = 0;
+    if (time_progress > 1000) time_progress = 1000;
+    if (char_progress < 0) char_progress = 0;
+    if (char_progress > 1000) char_progress = 1000;
+
+    m_pDC->SetBkMode(TRANSPARENT);
+    ASSERT(m_pfont != nullptr); // 请先设置字体
+    if (m_pfont != nullptr) m_pDC->SelectObject(m_pfont);
+
+    CSize text_size; // 文本的大小
+    int text_top, text_left; // 输出文本的top和left位置
+
+    // 设置绘图的剪辑区域，防止文字输出超出控件区域
+    DrawAreaGuard guard(this, rect, true, !no_clip_area);
+
+    // 获取文字的宽度和高度
+    text_size = m_pDC->GetTextExtent(lpszString);
+
+    // 计算文字的起始坐标
+    text_top = rect.top + (rect.Height() - text_size.cy) / 2;
+    if (align == Alignment::CENTER)
+        text_left = rect.left + (rect.Width() - text_size.cx) / 2;
+    else if (align == Alignment::RIGHT)
+        text_left = rect.left + (rect.Width() - text_size.cx);
+    else
+        text_left = rect.left;
+
+    // 计算背景文字和覆盖文字的矩形区域
+    CRect text_rect { CPoint { text_left, text_top }, text_size }; // 背景文字的区域
+    CRect text_f_rect { CPoint { text_left, text_top }, CSize { text_size.cx * char_progress / 1000, text_size.cy } }; // 高亮文字的区域
+
+    // 如果文本宽度大于控件宽度，就要根据时间进度滚动文本
+    if (text_size.cx > rect.Width()) {
+        // 使用时间进度计算滚动位置
+        float progress = time_progress / 1000.0f;
+        int scroll_x = static_cast<int>((rect.Width() - text_size.cx) * progress);
+
+        text_rect.MoveToX(rect.left + scroll_x);
+        text_f_rect.MoveToX(text_rect.left);
+    }
+
+    // 输出文本
+    m_pDC->SetTextColor(normal_color);
+    m_pDC->DrawText(lpszString, text_rect, DT_SINGLELINE | DT_NOPREFIX); // 绘制背景文字
+
+    // 如果有高亮进度，绘制高亮文字
+    if (highlight_color != normal_color && char_progress != 1000 && char_progress > 0) {
+        m_pDC->SetTextColor(highlight_color);
+        m_pDC->DrawText(lpszString, text_f_rect, DT_SINGLELINE | DT_NOPREFIX); // 绘制高亮文字
     }
 }
 

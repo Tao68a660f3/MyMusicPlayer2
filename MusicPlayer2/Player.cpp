@@ -430,6 +430,16 @@ void CPlayer::SearchLyrics(bool refresh)
 
 void CPlayer::IniLyrics()
 {
+    // 直接输出当前歌词文件路径
+    wstring lyric_path = GetCurrentSongInfo().lyric_file;
+    wstring debug_msg = L"[歌词文件] ";
+    if (lyric_path.empty())
+        debug_msg += L"<空>";
+    else
+        debug_msg += lyric_path;
+    OutputDebugString(debug_msg.c_str());
+
+
     //尝试获取内嵌歌词
     CLyrics inner_lyrics;		//音频文件内嵌歌词
     wstring lyric_str;			//内嵌歌词的原始文本
