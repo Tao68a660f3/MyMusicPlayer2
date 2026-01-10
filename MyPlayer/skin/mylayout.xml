@@ -1,0 +1,128 @@
+<root name="自定义界面" index="12">
+    <ui type="small">
+        <verticalLayout margin="4">
+            <trackInfo height="20" hide-height="180" />
+            <horizontalLayout margin="4">
+                <rectangle max-height="80">
+                    <horizontalLayout margin="6">
+                        <albumCover square="true" width="64" margin-left="4">
+                            <spectrum draw_reflex="false" fixed_width="true" alignment="center" height="50%" margin-bottom="0"/>
+                        </albumCover>
+                        <verticalLayout margin-left="16">
+                            <text type="title" font_size="10" style="scroll2" height="28"/>
+                            <text type="artist_album" font_size="9" style="scroll2" height="24"/>
+                            <text type="format" font_size="8" style="scroll2" height="22" hide-height="68"/>
+                        </verticalLayout>
+                    </horizontalLayout>
+                </rectangle>
+            </horizontalLayout>
+            <rectangle height="24" margin="4" margin-bottom="0">
+                <toolbar show_translate_btn="true"/>
+            </rectangle>
+            <progressBar height="16" show_play_time="true" margin="4" margin-bottom="0" play_time_both_side="true" />
+            <horizontalLayout height="32" margin-bottom="4">
+                <button key="favorite" width="24" height="24" margin-left="2" margin-right="2"/>
+                <button key="addToPlaylist" width="24" height="24" margin-left="2" margin-right="2"/>
+                <button key="previous" bigIcon="true" width="36" height="36" margin-left="2" margin-right="2"/>
+                <button key="playPause" bigIcon="true" width="36" height="36" margin-left="2" margin-right="2"/>
+                <button key="next" bigIcon="true" width="36" height="36" margin-left="2" margin-right="2"/>
+                <button key="mediaLib" width="24" height="24" margin-left="2" margin-right="2"/>
+                <button key="showPlaylist" width="24" height="24" margin-left="2" margin-right="2"/>
+            </horizontalLayout>
+        </verticalLayout>
+    </ui>
+    <ui type="narrow">
+        <verticalLayout>
+            <verticalLayout margin="4" margin-bottom="0">
+                <trackInfo height="20"/>
+                <text type="format" style="scroll2" height="20"/>
+                <stackElement ckick_to_switch="false" show_indicator="true" margin-bottom="4" indicator_offset="-12">
+                    <verticalLayout margin-bottom="4">
+                        <albumCover square="true" margin="8"/>
+                        <text type="title" alignment="center" style="scroll2" height="26" font_size="10" />
+                        <text type="artist_album" alignment="center" style="scroll2" height="20" font_size="9" margin-top="0" />
+                        <lyrics height="10%" hide-height="320" margin-top="4"/>
+                        <spectrum draw_reflex="true" fixed_width="true" alignment="center" height="15%" margin-bottom="4" min-height="24" max-height="80"/>
+                    </verticalLayout>
+                    <verticalLayout margin="8">
+                        <rectangle height="80">
+                            <horizontalLayout margin="4">
+                                <albumCover square="true" width="64" margin-left="4"/>
+                                <verticalLayout margin-left="16">
+                                    <text type="title" font_size="10" style="scroll2" height="28"/>
+                                    <text type="artist_album" font_size="9" style="scroll2" height="24"/>
+                                </verticalLayout>
+                            </horizontalLayout>
+                        </rectangle>
+                        <lyrics margin-top="14" hide-height="120"/>
+                    </verticalLayout>
+                    <playlist margin="16"/>
+                </stackElement>
+            </verticalLayout>
+            <progressBar height="16" show_play_time="true" margin="4" margin-bottom="0" play_time_both_side="true" />
+            <horizontalLayout height="36" margin="4">
+                <button key="favorite" width="24" height="24" margin-left="2" margin-right="2"/>
+                <button key="addToPlaylist" width="24" height="24" margin-left="2" margin-right="2"/>
+                <button key="previous" bigIcon="true" width="36" height="36" margin-left="2" margin-right="2"/>
+                <button key="playPause" bigIcon="true" width="36" height="36" margin-left="2" margin-right="2"/>
+                <button key="next" bigIcon="true" width="36" height="36" margin-left="2" margin-right="2"/>
+                <button key="mediaLib" width="24" height="24" margin-left="2" margin-right="2"/>
+                <button key="showPlaylist" width="24" height="24" margin-left="2" margin-right="2"/>
+            </horizontalLayout>
+        </verticalLayout>
+    </ui>
+    <ui type="big">
+        <verticalLayout>
+            <verticalLayout>
+                <text type="title" style="scroll2" height="36" font_size="12" margin-left="16" margin-right="16" margin-top="20" alignment="center"/>
+                <text type="artist_album" style="scroll2" height="24" font_size="10" margin-left="16" margin-right="16" margin-bottom="28" alignment="center"/>
+                <horizontalLayout>
+                    <verticalLayout proportion="6" margin-left="8" margin-bottom="8">
+                        <trackInfo height="20" margin-left="16"/>
+                        <text type="format" style="scroll2" height="20" margin-left="16"/>
+                        <albumCover square="true" proportion="12" margin="12"/>
+                        <text type="title" alignment="center" style="scroll2" height="26" font_size="10" margin-left="20%" margin-right="20%"/>
+                        <text type="artist_album" alignment="center" style="scroll2" height="20" font_size="9"  margin-left="20%" margin-right="20%"/>
+                        <placeHolder proportion="4"></placeHolder>
+                    </verticalLayout>
+                    <verticalLayout proportion="10" margin="8">
+                        <lyrics margin-top="-16" margin-bottom="16"/>
+                    </verticalLayout>
+                    <verticalLayout proportion="6" margin-bottom="0" margin-left="8" margin-right="8">
+                        <playlistIndicator height="30" margin-bottom="4"/>
+                        <playlist item_height="32" margin-bottom="16"/>
+                    </verticalLayout>
+                </horizontalLayout>
+            </verticalLayout>
+            <progressBar show_play_time="false" height="4"/>
+            <rectangle height="72" no_corner_radius="true" theme_color="false">
+                <horizontalLayout height="72">
+                    <horizontalLayout margin-left="8">
+                        <button key="info" width="28" height="28"/>
+                        <button key="addToPlaylist" width="28" height="28"/>
+                        <button key="equalizer" width="28" height="28"/>
+                        <button key="darkLightMode" width="28" height="28"/>
+                        <placeHolder/>
+                    </horizontalLayout>
+                    <horizontalLayout width="206">
+                        <button key="repeatMode" margin="4" width="28" height="28"/>
+                        <button key="previous" bigIcon="true" width="36" height="36"/>
+                        <button key="playPause" bigIcon="true" width="36" height="36"/>
+                        <button key="next" bigIcon="true" width="36" height="36"/>
+                        <button key="favorite" margin="4" width="28" height="28"/>
+                    </horizontalLayout>
+                    <horizontalLayout margin-right="8">
+                        <placeHolder/>
+                        <text type="play_time_and_volume" width="80" alignment="right" margin-right="4" height="28"/>
+                        <volume show_text="false" width="28" height="28"/>
+                        <button key="mediaLib" width="28" height="28"/>
+                        <button key="showPlaylist" width="28" height="28"/>
+                    </horizontalLayout>
+                </horizontalLayout>
+            </rectangle>
+        </verticalLayout>
+        <horizontalLayout height="32" margin-bottom="0">
+            <spectrum draw_reflex="false" width="280" alignment="center"/>
+        </horizontalLayout>
+    </ui>
+</root>
