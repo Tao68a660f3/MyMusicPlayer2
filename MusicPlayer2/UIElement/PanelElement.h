@@ -7,7 +7,6 @@ namespace UiElement
     {
     public:
         virtual void CalculateRect(CRect parent_rect) override;
-        virtual void Draw() override;
     };
 }
 

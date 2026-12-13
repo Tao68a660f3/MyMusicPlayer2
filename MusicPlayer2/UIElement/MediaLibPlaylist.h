@@ -1,14 +1,14 @@
 ﻿#pragma once
-#include "ListElement.h"
+#include "AbstractListElement.h"
 namespace UiElement
 {
     class TrackList;
     
     //媒体库的播放列表列表
-    class MediaLibPlaylist : public ListElement
+    class MediaLibPlaylist : public AbstractListElement
     {
     public:
-        static CListCache m_list_cache;
+        static const CListCache& GetListCache() { return m_list_cache; }
         virtual void Draw() override;
         enum Column
         {
@@ -25,7 +25,7 @@ namespace UiElement
             BTN_MAX
         };
 
-        // 通过 ListElement 继承
+        // 通过 AbstractListElement 继承
         std::wstring GetItemText(int row, int col) override;
         int GetRowCount() override;
         int GetColumnCount() override;
@@ -40,14 +40,16 @@ namespace UiElement
         virtual std::wstring GetHoverButtonTooltip(int index, int row) override;
         virtual void OnHoverButtonClicked(int btn_index, int row) override;
         virtual void OnSelectionChanged() override;
-    
-    public:
-        std::string track_list_element_id;
+
+        virtual void FromXmlNode(tinyxml2::XMLElement* xml_node);
 
     private:
         void FindTrackList();        //查找TrackList
 
     private:
+        static CListCache m_list_cache;
+        std::string track_list_element_id;
+
         TrackList* track_list;
         bool find_track_list{};      //如果已经查找过TrackList，则为true
     };
